@@ -38,4 +38,6 @@ composer dev
 
 ## Déploiement
 
+Les assets (`public/build`) ne sont pas versionnés : lancer `npm ci && npm run build` à chaque déploiement.
+
 `docker-compose up` : image FrankenPHP + Supervisor (Octane, Horizon, scheduler).
