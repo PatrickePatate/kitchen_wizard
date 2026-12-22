@@ -1,11 +1,12 @@
-<div class="{{$wrapperClass}}">
+<div>
     @if($recipe?->isInShoppingListOf(auth()->user()))
-        <button type="button" wire:click.debounce="remove()" aria-pressed="true" aria-label="{{ __('Remove from shopping list') }}" class="cursor-pointer">
-            <x-tabler-shopping-cart-filled class="{{$iconClass}}"></x-tabler-shopping-cart-filled>
+        <button type="button" wire:click.debounce="remove()" aria-pressed="true" aria-label="{{ __('Remove from shopping list') }}" class="mi-iconbtn mi-iconbtn-solid">
+            <x-tabler-shopping-cart-filled />
         </button>
     @else
-        <button type="button" wire:click.debounce="add()" aria-pressed="false" aria-label="{{ __('Add to shopping list') }}" class="cursor-pointer">
-            <x-tabler-shopping-cart class="{{$iconClass}}"></x-tabler-shopping-cart>
+        {{-- On the recipe page, the number of servings chosen there follows the recipe into the list --}}
+        <button type="button" @click="$wire.add($store.servings?.chosen ?? null)" wire:loading.attr="disabled" aria-pressed="false" aria-label="{{ __('Add to shopping list') }}" class="mi-iconbtn mi-iconbtn-solid">
+            <x-tabler-shopping-cart-plus />
         </button>
     @endif
 </div>

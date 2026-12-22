@@ -13,15 +13,15 @@
     $describedBy = trim(($help ? $id.'-help ' : '').($hasError ? $id.'-error' : ''));
     $isPassword = $type === 'password';
 @endphp
-<div {{ $attributes->only('class')->class('mb-4') }} @if($isPassword) x-data="{ show: false }" @endif>
+<div {{ $attributes->only('class')->class(['mi-field', 'mb-5' => $type !== 'hidden']) }} @if($isPassword) x-data="{ show: false }" @endif>
     @if($label)
-        <label for="{{ $id }}" class="block text-sm font-medium text-gray-700">
-            {{ $label }}@if($required)<span class="text-red-600" aria-hidden="true"> *</span>@endif
+        <label for="{{ $id }}" class="mi-label">
+            {{ $label }}@if($required)<span class="mi-req" aria-hidden="true"> *</span>@endif
         </label>
     @endif
-    <div class="relative">
+    <div @class(['mi-pass' => $isPassword])>
         <input id="{{ $id }}"
-               @if($isPassword) :type="show ? 'text' : 'password'" @else type="{{ $type }}" @endif
+               @if($isPassword) :type="show ? 'text' : 'password'" type="password" @else type="{{ $type }}" @endif
                name="{{ $name }}"
                {{ $attributes->except('class') }}
                @if($placeholder) placeholder="{{ $placeholder }}" @endif
@@ -29,21 +29,20 @@
                @if($required) required aria-required="true" @endif
                @if($hasError) aria-invalid="true" @endif
                @if($describedBy) aria-describedby="{{ $describedBy }}" @endif
-               class="mt-1 block w-full px-3 py-2 border rounded-md shadow-xs focus:outline-hidden focus:ring-2 sm:text-sm {{ $isPassword ? 'pe-10' : '' }} {{ $hasError ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500' }}">
+               class="mi-input">
         @if($isPassword)
-            <button type="button" @click="show = !show" :aria-label="show ? '{{ __('Hide password') }}' : '{{ __('Show password') }}'"
-                    class="absolute inset-y-0 right-2 top-1 flex items-center text-gray-500 hover:text-gray-800">
-                <x-tabler-eye class="w-5 h-5" x-show="!show" />
-                <x-tabler-eye-off class="w-5 h-5" x-show="show" x-cloak />
+            <button type="button" @click="show = !show" :aria-label="show ? '{{ __('Hide password') }}' : '{{ __('Show password') }}'">
+                <x-tabler-eye x-show="!show" />
+                <x-tabler-eye-off x-show="show" x-cloak />
             </button>
         @endif
     </div>
     @if($help)
-        <p class="ms-1 mt-1 text-[0.75rem] text-gray-500" id="{{ $id }}-help">{{ $help }}</p>
+        <p class="mi-help" id="{{ $id }}-help">{{ $help }}</p>
     @endif
     @error($name)
-        <p class="mt-1 text-red-600 text-sm flex items-center gap-1" role="alert" id="{{ $id }}-error">
-            <x-tabler-alert-circle class="w-4 h-4 shrink-0" /> {{ $message }}
+        <p class="mi-error" role="alert" id="{{ $id }}-error">
+            <x-tabler-alert-circle class="mi-ic" /> {{ $message }}
         </p>
     @enderror
 </div>

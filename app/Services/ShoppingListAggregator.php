@@ -2,90 +2,77 @@
 
 namespace App\Services;
 
-use App\Models\Recipe;
+use App\Models\Miscs\ShoppingListRecipe;
+use App\ShoppingAisleEnum;
+use App\Support\IngredientQuantity;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class ShoppingListAggregator
 {
+    public function __construct(private readonly ShoppingAisleClassifier $classifier)
+    {
+    }
+
     /**
-     * @param Collection<int, Recipe> $recipes
-     * @return array<int, array{key: string, label: string, quantity_text: string, recipe_titles: array<int, string>}>
+     * Merges the ingredients of every recipe of the list, scaled to the servings asked for each of them.
+     *
+     * @param Collection<int, ShoppingListRecipe> $entries with their recipe loaded
+     * @return Collection<string, array{key: string, label: string, quantity_text: string, recipe_titles: array<int, string>, aisle: ShoppingAisleEnum, needed_since: Carbon}>
      */
-    public function aggregate(Collection $recipes): array
+    public function aggregate(Collection $entries): Collection
     {
         $groups = [];
 
-        foreach ($recipes as $recipe) {
-            foreach ((array) $recipe->ingredients as $ingredient) {
+        foreach ($entries as $entry) {
+            foreach ((array) $entry->recipe?->ingredients as $ingredient) {
                 $label = trim((string) ($ingredient['label'] ?? ''));
-                $quantity = $ingredient['quantity'] ?? null;
-                $quantityText = trim((string) ($ingredient['quantity_text'] ?? ''));
 
                 if ($label === '') {
                     continue;
                 }
 
-                $key = mb_strtolower($label);
-                $unit = $this->extractUnit($quantity, $quantityText);
+                // "oeufs" and "oeuf" are the same thing to buy
+                $key = mb_substr(mb_strtolower(trim((string) ($ingredient['singular'] ?? '')) ?: $label), 0, 255);
 
-                $groups[$key] ??= [
-                    'label' => $label,
-                    'quantities' => [], // unit => summed quantity
-                    'raw_texts' => [], // deduped free-text fragments (no reliable quantity to sum)
-                    'recipe_titles' => [],
-                ];
+                $groups[$key] ??= ['label' => $label, 'quantities' => [], 'raw_texts' => [], 'recipe_titles' => [], 'needed_since' => $entry->added_at];
+                $groups[$key]['needed_since'] = $groups[$key]['needed_since']->min($entry->added_at);
+                $groups[$key]['recipe_titles'][$entry->recipe->title] = true;
 
-                if ($unit !== null && (float) $quantity > 0) {
-                    $groups[$key]['quantities'][$unit] = ($groups[$key]['quantities'][$unit] ?? 0) + (float) $quantity;
+                $quantity = str_replace(',', '.', (string) ($ingredient['quantity'] ?? ''));
+                $quantityText = trim((string) ($ingredient['quantity_text'] ?? ''));
+
+                if (is_numeric($quantity) && $quantity > 0) {
+                    [$amount, $unit] = IngredientQuantity::normalize(
+                        (float) $quantity * $entry->servingsRatio(),
+                        $ingredient['quantity_unit'] ?? $this->unitFromText($quantityText),
+                    );
+                    $groups[$key]['quantities'][$unit] = ($groups[$key]['quantities'][$unit] ?? 0) + $amount;
                 } elseif ($quantityText !== '') {
                     $groups[$key]['raw_texts'][$quantityText] = true;
                 }
-
-                $groups[$key]['recipe_titles'][$recipe->title] = true;
             }
         }
 
-        $result = [];
-
-        foreach ($groups as $key => $group) {
-            $parts = [];
-
-            foreach ($group['quantities'] as $unit => $sum) {
-                $parts[] = $this->formatQuantity($sum).$unit;
-            }
-
-            $parts = array_merge($parts, array_keys($group['raw_texts']));
-
-            $result[] = [
-                'key' => $key,
+        return collect($groups)
+            ->map(fn (array $group, string|int $key) => [
+                'key' => (string) $key,
                 'label' => $group['label'],
-                'quantity_text' => implode(', ', $parts),
+                'quantity_text' => collect($group['quantities'])
+                    ->map(fn (float $amount, string $unit) => IngredientQuantity::format($amount, $unit))
+                    ->merge(array_keys($group['raw_texts']))
+                    ->implode(' + '),
                 'recipe_titles' => array_keys($group['recipe_titles']),
-            ];
-        }
-
-        usort($result, fn (array $a, array $b) => mb_strtolower($a['label']) <=> mb_strtolower($b['label']));
-
-        return $result;
+                'aisle' => $this->classifier->classify($group['label']),
+                'needed_since' => $group['needed_since'],
+            ])
+            ->sortBy(fn (array $item) => Str::lower(Str::ascii($item['label'])));
     }
 
-    private function extractUnit(mixed $quantity, string $quantityText): ?string
+    /** Recipes added by hand or extracted from a URL may have no "quantity_unit": "100 g" => "g" */
+    private function unitFromText(string $quantityText): string
     {
-        if ($quantity === null || $quantityText === '') {
-            return null;
-        }
-
-        $quantityPrefix = (string) (is_int($quantity) || (is_float($quantity) && $quantity == (int) $quantity) ? (int) $quantity : $quantity);
-
-        if (!str_starts_with($quantityText, $quantityPrefix)) {
-            return null;
-        }
-
-        return substr($quantityText, strlen($quantityPrefix));
-    }
-
-    private function formatQuantity(float $quantity): string
-    {
-        return $quantity == (int) $quantity ? (string) (int) $quantity : (string) $quantity;
+        return trim((string) preg_replace('/^[\d.,\/\s]+/', '', $quantityText));
     }
 }

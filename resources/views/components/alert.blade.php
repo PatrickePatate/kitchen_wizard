@@ -1,28 +1,42 @@
 @props([
     /** @var 'info'|'warning'|'danger'|'success' $type  */
     'type' => 'info',
+    'title' => null,
+    'dismissible' => false,
+    /** Remembers the dismissal in this browser under that key, for 30 days */
+    'dismissKey' => null,
 ])
 @php
-    $styles = match($type) {
-        'warning' => 'border-yellow-500 bg-yellow-50',
-        'danger' => 'border-red-500 bg-red-50',
-        'success' => 'border-green-500 bg-green-50',
-        default => 'border-blue-500 bg-blue-50',
-    };
-    $icon = match($type) {
+    $icon = match ($type) {
         'warning' => 'tabler-exclamation-circle',
         'danger' => 'tabler-alert-triangle',
         'success' => 'tabler-check',
-        default => 'tabler-info-hexagon',
+        default => 'tabler-info-circle',
     };
 @endphp
-<div {{ $attributes->class('md:col-span-2') }} role="{{ in_array($type, ['danger', 'warning']) ? 'alert' : 'status' }}">
-    <div class="border {{ $styles }} text-neutral-900 p-4 rounded-xl flex items-center gap-4">
-        <div class="shrink-0" aria-hidden="true">
-            {{ svg($icon) }}
+<div {{ $attributes->class(['mi-alert', "mi-alert-{$type}", 'md:col-span-2']) }}
+     role="{{ in_array($type, ['danger', 'warning']) ? 'alert' : 'status' }}"
+     @if ($dismissible)
+         x-data="{
+            open: true,
+            key: @js($dismissKey ? 'dismissed-'.$dismissKey : null),
+            init() { try { this.open = !this.key || Date.now() > Number(localStorage.getItem(this.key) ?? 0); } catch (e) {} },
+            dismiss() { this.open = false; try { this.key && localStorage.setItem(this.key, Date.now() + 30 * 24 * 3600 * 1000); } catch (e) {} },
+         }"
+         x-show="open" @if ($dismissKey) x-cloak @endif
+     @endif>
+    <span class="mi-badge" aria-hidden="true">{{ svg($icon) }}</span>
+    <div class="mi-alert-body">
+        <div class="mi-alert-text">
+            @if ($title)
+                <strong>{{ $title }}</strong><span>{{ $slot }}</span>
+            @else
+                {{ $slot }}
+            @endif
         </div>
-        <div>
-            {{ $slot }}
-        </div>
+        {{ $action ?? '' }}
     </div>
+    @if ($dismissible)
+        <button type="button" class="mi-alert-close" @click="dismiss()" aria-label="Fermer"><x-tabler-x /></button>
+    @endif
 </div>

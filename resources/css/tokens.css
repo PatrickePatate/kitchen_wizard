@@ -1,0 +1,196 @@
+/*
+  Tokens du design system Miammmm.
+  Chaque couleur existe en utilitaire Tailwind : bg-surface, text-ink-muted, border-line…
+  Le thème sombre suit <html data-theme="dark">, posé par layouts/theme-script.blade.php.
+*/
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Italic-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Michroma';
+    src: url('../fonts/Michroma-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Doto Rounded';
+    src: url('../fonts/DotoRounded-ExtraBold.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-muted: #f5f5f5;
+    --surface-muted-hover: #e5e5e5;
+    --ink: #171717;
+    --ink-muted: #525252;
+    --ink-inverse: #ffffff;
+    --primary: #171717;
+    --primary-hover: #404040;
+    --muted-strong: #737373;
+    --line: #e5e5e5;
+    --control-border: #8a8a8a;
+    --focus: #2563eb;
+    --nav: #171717;
+    --on-nav: #ffffff;
+    --nav-field: #2e2e2e;
+    --on-nav-field: #fafafa;
+    --nav-field-muted: #b5b5b5;
+    --stat: #0a0a0a;
+    --on-stat: #fafafa;
+    --stat-muted: #a3a3a3;
+    --stat-line: #262626;
+    --butter: #ffe59a;
+    --on-butter: #171717;
+    --strawberry: #ffb5c1;
+    --on-strawberry: #171717;
+    --herb: #b7e1d1;
+    --on-herb: #171717;
+    --blueberry: #d9ccf5;
+    --on-blueberry: #171717;
+    --tomato: #e6394f;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --warning: #a16207;
+    --warning-soft: #fefce8;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --on-state: #ffffff;
+    --overlay: rgba(0, 0, 0, 0.4);
+    --tooltip: rgba(0, 0, 0, 0.9);
+    --on-tooltip: #ffffff;
+    --mi-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --mi-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-7: 28px;
+    --space-10: 40px;
+    --size-control: 44px;
+    --size-control-sm: 36px;
+    --size-badge: 32px;
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+    --surface: #0a0a0a;
+    --surface-raised: #171717;
+    --surface-muted: #262626;
+    --surface-muted-hover: #333333;
+    --ink: #fafafa;
+    --ink-muted: #a3a3a3;
+    --ink-inverse: #171717;
+    --primary: #fafafa;
+    --primary-hover: #d4d4d4;
+    --muted-strong: #737373;
+    --line: #262626;
+    --control-border: #737373;
+    --focus: #60a5fa;
+    --nav: #141414;
+    --on-nav: #fafafa;
+    --nav-field: #2a2a2a;
+    --on-nav-field: #fafafa;
+    --nav-field-muted: #b5b5b5;
+    --stat: #171717;
+    --on-stat: #fafafa;
+    --stat-muted: #a3a3a3;
+    --stat-line: #333333;
+    --butter: #3a3014;
+    --on-butter: #ffe59a;
+    --strawberry: #43202a;
+    --on-strawberry: #ffb5c1;
+    --herb: #1c342b;
+    --on-herb: #b7e1d1;
+    --blueberry: #2c2342;
+    --on-blueberry: #d9ccf5;
+    --tomato: #f0596c;
+    --success: #4ade80;
+    --success-soft: #0f2a1a;
+    --warning: #facc15;
+    --warning-soft: #2a2410;
+    --danger: #f87171;
+    --danger-soft: #2d1414;
+    --on-state: #171717;
+    --overlay: rgba(0, 0, 0, 0.6);
+    --tooltip: rgba(250, 250, 250, 0.95);
+    --on-tooltip: #171717;
+    --mi-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --mi-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.6);
+}
+
+@theme inline {
+    --color-surface: var(--surface);
+    --color-surface-raised: var(--surface-raised);
+    --color-surface-muted: var(--surface-muted);
+    --color-surface-muted-hover: var(--surface-muted-hover);
+    --color-ink: var(--ink);
+    --color-ink-muted: var(--ink-muted);
+    --color-ink-inverse: var(--ink-inverse);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-muted-strong: var(--muted-strong);
+    --color-line: var(--line);
+    --color-control-border: var(--control-border);
+    --color-focus: var(--focus);
+    --color-nav: var(--nav);
+    --color-on-nav: var(--on-nav);
+    --color-nav-field: var(--nav-field);
+    --color-on-nav-field: var(--on-nav-field);
+    --color-nav-field-muted: var(--nav-field-muted);
+    --color-stat: var(--stat);
+    --color-on-stat: var(--on-stat);
+    --color-stat-muted: var(--stat-muted);
+    --color-stat-line: var(--stat-line);
+    --color-butter: var(--butter);
+    --color-on-butter: var(--on-butter);
+    --color-strawberry: var(--strawberry);
+    --color-on-strawberry: var(--on-strawberry);
+    --color-herb: var(--herb);
+    --color-on-herb: var(--on-herb);
+    --color-blueberry: var(--blueberry);
+    --color-on-blueberry: var(--on-blueberry);
+    --color-tomato: var(--tomato);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    --color-on-state: var(--on-state);
+    --color-overlay: var(--overlay);
+    --color-tooltip: var(--tooltip);
+    --color-on-tooltip: var(--on-tooltip);
+    --shadow-xs: var(--mi-shadow-xs);
+    --shadow-lg: var(--mi-shadow-lg);
+}
+
+@theme {
+    --font-sans: 'Montserrat', system-ui, sans-serif;
+    --font-heading: 'Michroma', 'Montserrat', sans-serif;
+    --font-dot: 'Doto Rounded', 'Montserrat', monospace;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 20px;
+    --radius-3xl: 24px;
+    --radius-full: 9999px;
+}
