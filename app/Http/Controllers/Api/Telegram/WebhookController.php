@@ -52,7 +52,7 @@ class WebhookController extends Controller
                     $error = TelegramMessage::create()
                         ->to($chatId);
 
-                    foreach (trans('telegram.errors.link.no_code') ?? [] as $line) {
+                    foreach (trans('telegram.errors.code.no_code') ?? [] as $line) {
                         $error->line($line);
                     }
 

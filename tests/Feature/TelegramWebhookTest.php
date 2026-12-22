@@ -72,4 +72,17 @@ class TelegramWebhookTest extends TestCase
         $this->postJson(route('webhook.telegram'), ['update_id' => 1], ['X-Telegram-Bot-Api-Secret-Token' => 'secret'])
             ->assertSuccessful();
     }
+
+    public function test_code_command_without_a_code_replies_with_help(): void
+    {
+        app()->setLocale('fr');
+        config(['services.telegram-bot-api.webhook_secret' => 'secret']);
+        $this->mock(Telegram::class)->shouldReceive('sendMessage')->once()
+            ->withArgs(fn (array $params) => str_contains($params['text'], '/code 123456'));
+
+        $this->postJson(route('webhook.telegram'), [
+            'update_id' => 1,
+            'message' => ['chat' => ['id' => 999], 'text' => '/code'],
+        ], ['X-Telegram-Bot-Api-Secret-Token' => 'secret'])->assertSuccessful();
+    }
 }
