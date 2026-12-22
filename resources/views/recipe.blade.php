@@ -139,7 +139,7 @@
                                     <h4>{{$step['heading']}}</h4>
                                     @if(auth()->check())
                                         <x-dialog :label="__('Partager l\'étape :n', ['n' => $loop->iteration])">
-                                            <x-slot name="button" class="mi-iconbtn w-8 h-8 text-ink-muted">
+                                            <x-slot name="button" class="mi-iconbtn w-8 h-8 text-ink-muted [@media(hover:hover)]:[li:not(:hover)_&:not(:focus-visible)]:opacity-0">
                                                 <x-tabler-share-2 class="mi-ic" />
                                             </x-slot>
                                             <x-slot name="title">{{ __('Partager l\'étape') }}</x-slot>
