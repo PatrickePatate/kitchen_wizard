@@ -12,6 +12,11 @@ class WebhookController extends Controller
 {
     public function update(Request $request)
     {
+        $secret = config('services.telegram-bot-api.webhook_secret');
+        if (empty($secret) || ! hash_equals($secret, (string) $request->header('X-Telegram-Bot-Api-Secret-Token'))) {
+            abort(403);
+        }
+
         if($request->has('update_id')){
             $chatId = $request->message['chat']['id'] ?? null;
             $message = trim($request->message['text'] ?? '');

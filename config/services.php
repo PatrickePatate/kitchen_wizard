@@ -38,6 +38,7 @@ return [
     'telegram-bot-api' => [
         'bot_username' => env('TELEGRAM_BOT_USERNAME'),
         'token' => env('TELEGRAM_BOT_TOKEN'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 
     'discord' => [

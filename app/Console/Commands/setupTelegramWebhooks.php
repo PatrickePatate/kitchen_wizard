@@ -23,11 +23,23 @@ class setupTelegramWebhooks extends Command
             return;
         }
 
+        if(empty(config('services.telegram-bot-api.webhook_secret'))) {
+            $this->error('Please set the TELEGRAM_WEBHOOK_SECRET in your .env file first!');
+            return;
+        }
+
         $this->info('Setting up telegram webhooks...');
 
         $res = Http::post('https://api.telegram.org/bot'.config('services.telegram-bot-api.token').'/setWebhook', [
             'url' => route('webhook.telegram'),
+            'secret_token' => config('services.telegram-bot-api.webhook_secret'),
         ]);
+
+        if(! $res->ok()) {
+            $this->error('Failed to set up telegram webhooks!');
+            $this->error($res->json('description') ?? 'Unknown error');
+            return;
+        }
 
         $this->info('Setting up commands informations');
         $res = Http::post('https://api.telegram.org/bot'.config('services.telegram-bot-api.token').'/setMyCommands', [
@@ -42,7 +54,7 @@ class setupTelegramWebhooks extends Command
         if($res->ok()) {
             $this->info('Telegram webhooks and commands set up successfully!');
         } else {
-            $this->error('Failed to set up telegram webhooks!');
+            $this->error('Failed to set up telegram commands!');
             $this->error($res->json()['description'] ?? "Unknown error");
         }
     }
