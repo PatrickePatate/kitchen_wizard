@@ -64,7 +64,7 @@ class RecipeFeed extends Component
         $this->selectionDay = Carbon::parse($date);
         $this->selection = RecipeDailySelection::query()
             ->where('user_id', auth()->id())
-            ->whereDay('created_at', $this->selectionDay)
+            ->whereDate('created_at', $this->selectionDay)
             ->first()?->preload();
 
         $this->main = $this->selection?->main();
