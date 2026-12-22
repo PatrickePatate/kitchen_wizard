@@ -6,21 +6,31 @@
     'required' => false,
     'options' => [],
 ])
-<div {{$attributes->class('mb-4')}}>
+@php
+    $id = 'input-'.$name;
+    $describedBy = trim(($help ? $id.'-help ' : '').($errors->has($name) ? $id.'-error' : ''));
+@endphp
+<div {{ $attributes->only('class')->class('mi-field mb-5') }}>
     @if($label)
-        <label for="input-{{$name}}" class="block text-sm font-medium text-gray-700">{{ $label }}</label>
+        <label for="{{ $id }}" class="mi-label">{{ $label }}</label>
     @endif
-    <select id="input-{{$name}}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-indigo-500 sm:text-sm {{$attributes->get('class')}}" {{$attributes->except('class')}} name="{{$name}}" @if($required)required @endif>
-        @foreach($options as $optionValue => $optionLabel)
-            <option value="{{$optionValue}}" @selected(old($name, $value) == $optionValue)>{{$optionLabel}}</option>
-        @endforeach
-    </select>
+    <div class="mi-select-wrap">
+        <select id="{{ $id }}" class="mi-select" {{ $attributes->except('class') }} name="{{ $name }}"
+                @if($required) required @endif
+                @if($errors->has($name)) aria-invalid="true" @endif
+                @if($describedBy) aria-describedby="{{ $describedBy }}" @endif>
+            @foreach($options as $optionValue => $optionLabel)
+                <option value="{{$optionValue}}" @selected(old($name, $value) == $optionValue)>{{$optionLabel}}</option>
+            @endforeach
+        </select>
+        <x-tabler-chevron-down aria-hidden="true" />
+    </div>
     @if($help)
-        <p class="ms-1 mt-1 text-[0.75rem] text-gray-500" id="email-description">{{ $help }}</p>
+        <p class="mi-help" id="{{ $id }}-help">{{ $help }}</p>
     @endif
     @error($name)
-    <span class="text-red-500 text-sm" role="alert">
-            {{ $message }}
-        </span>
+        <p class="mi-error" role="alert" id="{{ $id }}-error">
+            <x-tabler-alert-circle class="mi-ic" /> {{ $message }}
+        </p>
     @enderror
 </div>

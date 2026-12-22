@@ -6,6 +6,7 @@ namespace App\Models;
 use App\DietEnum;
 use App\Models\Miscs\RecipeLike;
 use App\Models\Miscs\ShoppingListCheckedItem;
+use App\Models\Miscs\ShoppingListCustomItem;
 use App\Models\Miscs\ShoppingListRecipe;
 use App\UserGroupEnum;
 use Cache;
@@ -56,6 +57,18 @@ class User extends Authenticatable
         return $this->hasMany(ShoppingListCheckedItem::class);
     }
 
+    public function shoppingListCustomItems(): HasMany
+    {
+        return $this->hasMany(ShoppingListCustomItem::class)->orderBy('created_at');
+    }
+
+    public function clearShoppingList(): void
+    {
+        $this->shoppingListRecipes()->delete();
+        $this->shoppingListCheckedItems()->delete();
+        $this->shoppingListCustomItems()->delete();
+    }
+
     public function isTelegramAccountSetup(): bool
     {
         return !empty($this->telegram_chat_id && $this->telegram_validated);
@@ -86,8 +99,7 @@ class User extends Authenticatable
         static::deleting(function(User $user) {
             $user->dailySelections()->delete();
             $user->likedRecipes()->delete();
-            $user->shoppingListRecipes()->delete();
-            $user->shoppingListCheckedItems()->delete();
+            $user->clearShoppingList();
       });
     }
 

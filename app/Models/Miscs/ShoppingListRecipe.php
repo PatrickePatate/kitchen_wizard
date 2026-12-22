@@ -14,9 +14,26 @@ class ShoppingListRecipe extends Model
     public $timestamps = false;
     protected $guarded = [];
 
+    protected $casts = [
+        'servings' => 'integer',
+        'added_at' => 'datetime',
+    ];
+
     public function recipe()
     {
         return $this->belongsTo(Recipe::class);
+    }
+
+    public function effectiveServings(): ?int
+    {
+        return $this->servings ?? $this->recipe?->people;
+    }
+
+    public function servingsRatio(): float
+    {
+        $people = (int) $this->recipe?->people;
+
+        return $people > 0 && $this->servings > 0 ? $this->servings / $people : 1;
     }
 
     public function user()

@@ -13,15 +13,10 @@
                     </a>
 
                     <div>
-                        <h1 class="font-heading text-xl md:text-2xl mb-4">{{__('Register')}}</h1>
-                        <div class="my-5 p-2 flex items-start gap-2 rounded-md text-white shadow-md bg-neutral-800">
-                            <div class="w-10 h-10 mt-1">
-                                <x-tabler-info-circle-filled></x-tabler-info-circle-filled>
-                            </div>
-                            <p>
-                                {{__("Trouve de l'inspiration pour tes repas du quotidien, met de côté des recettes qui te plaisent et recoit tous les jours une entrée, un plat et un dessert pour ta journée !")}}
-                            </p>
-                        </div>
+                        <h1 class="font-heading text-2xl mb-6">{{__('Register')}}</h1>
+                        <p class="mb-6 text-ink-muted">
+                            {{__("Trouve de l'inspiration pour tes repas du quotidien, mets de côté les recettes qui te plaisent et reçois tous les jours une entrée, un plat et un dessert pour ta journée.")}}
+                        </p>
                         <form method="POST">
                             @csrf
                             <x-forms.input type="text" name="name" label="{{__('Fullname')}}" required />
@@ -33,15 +28,15 @@
 
                             <x-forms.input type="password" name="password_confirmation" label="{{__('Password confirmation')}}" required />
 
-                            <hr class="mb-2"/>
+                            <hr class="mb-5"/>
 
-                            <img src="{{ captcha_src() }}" class="mb-2" alt="{{ __('Security challenge') }}">
+                            <img src="{{ captcha_src() }}" class="mb-4 rounded-lg" alt="{{ __('Security challenge') }}">
 
                             <x-forms.input type="number" name="captcha" label="{{__('Challenge de sécurité')}}" required />
 
                             <div class="flex justify-end items-center gap-2">
-                                <p class="text-sm py-2 text-gray-700 grow "><a href="{{route('login')}}" class="underline">{{__('Already have an account ? Login.')}}</a></p>
-                                <button type="submit" class="btn-primary">
+                                <p class="text-sm py-2 text-ink-muted grow "><a href="{{route('login')}}" class="underline">{{__('Already have an account ? Login.')}}</a></p>
+                                <button type="submit" class="mi-btn mi-btn-primary">
                                     {{__('Register')}}
                                 </button>
                             </div>
@@ -51,8 +46,8 @@
             </div>
 
             <div class="hidden md:block relative col-span-3 ">
-                <img src="{{asset('images/register.jpg')}}" alt="" class="object-center object-cover w-full h-full max-h-[95dvh]  rounded-lg"/>
-                <a class="absolute bottom-2 right-3 text-white text-sm font-light" href="https://www.freepik.com/free-photo/fresh-organic-mixed-fruit-vegetables_13311286.htm#page=2&query=vegetable&position=16&from_view=keyword&track=ais_hybrid&uuid=391df862-4275-4180-902d-fe7b0d217b7d">Image by rawpixel.com on freepik</a>
+                <img src="{{asset('images/register.jpg')}}" alt="" class="object-center object-cover w-full h-full max-h-[95dvh] rounded-3xl"/>
+                <a class="absolute bottom-4 right-5 text-white text-sm font-light" href="https://www.freepik.com/free-photo/fresh-organic-mixed-fruit-vegetables_13311286.htm#page=2&query=vegetable&position=16&from_view=keyword&track=ais_hybrid&uuid=391df862-4275-4180-902d-fe7b0d217b7d">Image by rawpixel.com on freepik</a>
             </div>
         </div>
     </div>
