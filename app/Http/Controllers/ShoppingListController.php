@@ -8,9 +8,7 @@ class ShoppingListController extends Controller
 {
     public function index()
     {
-        return view('shopping-list.index', [
-            'hasRecipes' => auth()->user()->shoppingListRecipes()->exists(),
-        ]);
+        return view('shopping-list.index');
     }
 
     public function addTodaySelection()
@@ -23,9 +21,7 @@ class ShoppingListController extends Controller
 
     public function clear()
     {
-        $user = auth()->user();
-        $user->shoppingListRecipes()->delete();
-        $user->shoppingListCheckedItems()->delete();
+        auth()->user()->clearShoppingList();
 
         return back();
     }

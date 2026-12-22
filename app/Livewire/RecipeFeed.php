@@ -43,6 +43,11 @@ class RecipeFeed extends Component
         $this->selection?->addAllToShoppingListFor(auth()->user());
         $this->addedToShoppingList = true;
         $this->dispatch('shopping-list-updated');
+        $this->dispatch('toast',
+            message: __('Sélection du jour ajoutée à ta liste'),
+            type: 'success',
+            action: ['label' => __('Voir'), 'url' => route('shopping-list')],
+        );
     }
 
     public function refreshMeal(MealTypeEnum $type){
@@ -59,7 +64,7 @@ class RecipeFeed extends Component
         $this->selectionDay = Carbon::parse($date);
         $this->selection = RecipeDailySelection::query()
             ->where('user_id', auth()->id())
-            ->whereDay('created_at', $this->selectionDay)
+            ->whereDate('created_at', $this->selectionDay)
             ->first()?->preload();
 
         $this->main = $this->selection?->main();

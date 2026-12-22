@@ -7,78 +7,79 @@
     'carousel'=>false,
     'lazy'=>true,
 ])
-@php $pictures = $recipe->picture_urls; $main = $recipe->main_picture_url; @endphp
+@php $pictures = array_values(array_unique($recipe->picture_urls)); $main = $pictures[0] ?? null; @endphp
 <article x-data="{ currentSrc : @js($main) }" class="w-full relative {{$attributes->get('class')}}" data-recipeid="{{$recipe->id}}">
-    <div class="mb-2 relative">
-        @if($clickable)
-            <a href="{{ route('recipe', ['recipe'=>$recipe]) }}" tabindex="-1" aria-hidden="true">
-                <img x-ref="mainPicture" src="{{ $main }}" alt="{{ $recipe->title }}" @if($lazy) loading="lazy" @endif class="w-full aspect-4/3 sm:aspect-16/10 object-cover object-center rounded-2xl">
-            </a>
-        @else
-            <img x-ref="mainPicture" src="{{ $main }}" alt="{{ $recipe->title }}" class="w-full aspect-4/3 sm:aspect-16/10 object-cover object-center rounded-2xl">
-        @endif
-        @if(auth()->check())
-            <livewire:actions.like-recipe :recipe="$recipe" :key="'like-'.$recipe->id" />
-            <livewire:actions.add-to-shopping-list :recipe="$recipe" :key="'cart-'.$recipe->id" />
+    <div class="mb-4">
+        <div class="relative aspect-4/3 sm:aspect-16/10 rounded-2xl overflow-hidden bg-surface-muted">
+            <x-recipe-placeholder />
+            @if($main)
+                <img x-ref="mainPicture" src="{{ $main }}" alt="{{ $recipe->title }}" @if($lazy && $clickable) loading="lazy" @endif
+                     onerror="this.style.visibility = 'hidden'" onload="this.style.visibility = ''"
+                     class="absolute inset-0 w-full h-full object-cover object-center">
+            @endif
+            @if($clickable)
+                <a href="{{ route('recipe', ['recipe'=>$recipe]) }}" tabindex="-1" aria-hidden="true" class="absolute inset-0"></a>
+            @endif
+            @if(auth()->check())
+                <div class="absolute right-3 top-3 flex gap-2">
+                    <livewire:actions.like-recipe :recipe="$recipe" :key="'like-'.$recipe->id" />
+                    <livewire:actions.add-to-shopping-list :recipe="$recipe" :key="'cart-'.$recipe->id" />
+                </div>
+            @endif
+        </div>
+        @if($recipe->diet)
+            {{-- Outside of the rounded picture so its tooltip is not cropped --}}
+            <div class="relative z-10 h-0">
+                <div class="absolute left-3 bottom-3 mi-chip {{ $recipe->diet === \App\DietEnum::CLASSIC ? 'mi-chip-photo' : 'mi-chip-herb' }}">
+                    @svg($recipe->diet->getIcon())
+                    {{$recipe->diet->getLabel()}}
+                    <x-tooltip :message="__('Classement réalisé par intelligence artificielle,').'<br>'.__('des erreurs sont possibles.')">
+                        <x-tabler-info-circle />
+                    </x-tooltip>
+                </div>
+            </div>
         @endif
         @if($carousel && count($pictures) > 1)
-            <div class="py-3 flex justify-start items-center gap-2 overflow-x-auto">
+            <div class="p-1 mt-2 flex justify-start items-center gap-2 overflow-x-auto">
                 @foreach($pictures as $picture)
-                    <button type="button" @click="$refs.mainPicture.setAttribute('src', @js($picture)); currentSrc = @js($picture)" aria-label="{{ __('Show picture :n', ['n' => $loop->iteration]) }}" class="shrink-0 rounded-lg" :class="currentSrc === @js($picture) ? 'ring-2 ring-amber-400' : ''">
-                        <img src="{{ $picture }}" alt="" loading="lazy" class="w-16 h-16 object-cover object-center rounded-lg">
+                    <button type="button" @click="$refs.mainPicture.setAttribute('src', @js($picture)); currentSrc = @js($picture)" aria-label="{{ __('Show picture :n', ['n' => $loop->iteration]) }}"
+                            class="shrink-0 rounded-lg ring-offset-2 ring-offset-surface" :class="currentSrc === @js($picture) && 'ring-2 ring-primary'">
+                        <img src="{{ $picture }}" alt="" loading="lazy" class="w-16 h-16 object-cover object-center rounded-lg bg-surface-muted">
                     </button>
                 @endforeach
             </div>
         @endif
-            @if($recipe->diet)
-                <div class="absolute left-3 top-3">
-                    <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-900 text-xs font-medium uppercase">
-                        @svg($recipe->diet->getIcon(), ['class' => 'w-3.5 h-3.5'])
-                        {{$recipe->diet->getLabel()}}
-                        <x-tooltip message="<span class='normal-case'>La classification des recettes est réalisée avec l'intelligence artificielle.<br> Des erreurs peuvent se produire.</span>">
-                            <x-tabler-info-circle class="w-3.5 h-3.5" />
-                        </x-tooltip>
-                    </div>
-                </div>
-            @endif
     </div>
-    <div class="flex flex-col">
-        <div class="flex justify-between items-start gap-2">
-            <h2 class="text-xl font-semibold uppercase tracking-wide">
-                @if($clickable)
-                    <a href="{{ route('recipe', ['recipe'=>$recipe]) }}">{{ $recipe->title }}</a>
-                @else
-                    {{ $recipe->title }}
-                @endif
-            </h2>
-            <div class="flex flex-nowrap items-center gap-1 shrink-0">
-                <span class="text-lg font-extralight text-nowrap uppercase">{{ $recipe->total_time }}</span>
-                <x-tabler-clock class="w-6" aria-hidden="true" />
-            </div>
-        </div>
 
-        <div class="shrink flex justify-between items-end gap-1">
-            <div class="flex flex-nowrap items-center pt-1 gap-1 -ms-1">
-                <x-tabler-currency-euro class="w-6" aria-hidden="true" />
-                <span class="text-lg font-extralight uppercase text-nowrap">{{ $recipe->price }}</span>
-            </div>
-            <div class="flex flex-nowrap items-center gap-1">
-                <span class="text-lg font-extralight pt-1 uppercase text-nowrap">{{ $recipe->difficulty?->getLabel() }}</span>
-                <x-tabler-chef-hat class="w-6" aria-hidden="true" />
-            </div>
-        </div>
+    <h2 class="mi-recipe-title">
+        @if($clickable)
+            <a href="{{ route('recipe', ['recipe'=>$recipe]) }}">{{ $recipe->title }}</a>
+        @else
+            {{ $recipe->title }}
+        @endif
+    </h2>
+    <div class="mi-metas">
+        @if($recipe->total_time)
+            <span class="mi-meta"><x-tabler-clock aria-hidden="true" />{{ $recipe->total_time }}</span>
+        @endif
+        @if($recipe->difficulty)
+            <span class="mi-meta"><x-tabler-chef-hat aria-hidden="true" />{{ \Illuminate\Support\Str::ucfirst($recipe->difficulty->getLabel()) }}</span>
+        @endif
+        @if($recipe->price)
+            <span class="mi-meta"><x-tabler-currency-euro aria-hidden="true" />{{ \Illuminate\Support\Str::ucfirst($recipe->price) }}</span>
+        @endif
     </div>
+
     @if($allowRefresh || $clickable)
-        <div class="flex items-stretch mt-4 -ms-1 gap-3">
+        <div class="mi-recipe-cta">
             @if($allowRefresh)
-                <button type="button" wire:loading.class.remove="cursor-pointer" wire:loading.class="cursor-progress" wire:loading.attr="disabled" wire:target="refreshMeal" @click="$wire.refreshMeal('{{$recipe->meal_type}}')" class="btn-secondary text-sm sm:text-base">
-                    <x-tabler-reload wire:target="refreshMeal" wire:loading.class="animate-spin"></x-tabler-reload>
+                <button type="button" wire:loading.attr="disabled" wire:target="refreshMeal" @click="$wire.refreshMeal('{{$recipe->meal_type}}')" class="mi-btn mi-btn-secondary">
+                    <x-tabler-reload class="mi-ic" wire:target="refreshMeal" wire:loading.class="animate-spin" />
                     {{ __('Changer') }}
                 </button>
             @endif
             @if($clickable)
-                <a href="{{route('recipe', ['recipe'=>$recipe])}}" class="btn-primary w-full text-sm sm:text-base">
-                    <x-tabler-player-play></x-tabler-player-play>
+                <a href="{{route('recipe', ['recipe'=>$recipe])}}" class="mi-btn mi-btn-primary">
                     {{ __('On passe en cuisine ?') }}
                 </a>
             @endif

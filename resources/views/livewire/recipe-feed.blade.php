@@ -1,110 +1,82 @@
-@use(App\Models\RecipeDailySelection;use Carbon\Carbon)
+@use(Carbon\Carbon)
 @use(App\Services\WeatherService)
 @use(App\MealTypeEnum)
-<div class="relative container mx-auto min-h-dvh">
+<div class="max-w-3xl mx-auto px-4 sm:px-6 min-h-dvh">
     <!-- Feed header -->
-    <div class="max-w-3xl mx-auto border-x px-6 pt-6 pb-4 border-b">
-        <div class="flex justify-between items-center">
-            <h1 class="font-sans font-medium text-xl mb-3">
-                <span class="font-semibold">{{__("Aujourd'hui")}}</span>
-                <br>{{Carbon::now()->translatedFormat('l d F')}}.
-            </h1>
-            <div x-data="{popup: { open: false }}" @click.away="popup.open = false" @keydown.escape.window="popup.open = false"
-                 @mouseenter="popup.open = true" @mouseleave="popup.open = false">
-                <div class="relative text-white">
-                    <button type="button" @click="popup.open = true" :aria-expanded="popup.open" aria-label="{{ __('Weather') }}">
-                        <img src="{{WeatherService::getIcon()}}" alt="" class="h-16">
-                    </button>
-                    <div x-cloak x-transition x-show="popup.open"
-                         class="bg-neutral-900 rounded-lg px-3 py-2 min-w-[250px] absolute z-20 top-14 right-0">
-                        <div class="mr-2 text-lg font-medium">{{WeatherService::getCity()}}</div>
-                        <span class="mr-2">{{WeatherService::getTemperature()}}</span>
-                    </div>
-                </div>
+    <div class="flex justify-between items-center pt-8 pb-5">
+        <h1>
+            <span class="font-heading text-2xl">{{__("Aujourd'hui")}}</span>
+            <span class="block mt-1 text-ink-muted first-letter:uppercase">{{Carbon::now()->translatedFormat('l d F')}}</span>
+        </h1>
+        <div x-data="{popup: { open: false }}" @click.away="popup.open = false" @keydown.escape.window="popup.open = false"
+             @mouseenter="popup.open = true" @mouseleave="popup.open = false" class="relative">
+            <button type="button" @click="popup.open = true" :aria-expanded="popup.open" aria-label="{{ __('Weather') }}" class="rounded-full">
+                <img src="{{WeatherService::getIcon()}}" alt="" class="h-16">
+            </button>
+            <div x-cloak x-transition x-show="popup.open"
+                 class="bg-stat text-on-stat rounded-xl px-4 py-3 min-w-[200px] absolute z-20 top-full right-0 shadow-lg">
+                <div class="font-medium">{{WeatherService::getCity()}}</div>
+                <div class="text-sm text-stat-muted">{{WeatherService::getTemperature()}}</div>
             </div>
         </div>
     </div>
-    <div class="max-w-3xl mx-auto border-x px-5 pt-6 pb-5 border-b">
-        <!-- Day selector -->
-        <div class="flex flex-nowrap overflow-x-auto overflow-y-hidden snap-x justify-start items-stretch gap-3 pb-1" role="group" aria-label="{{ __('Choose a day') }}">
-            @foreach($lastWeekSelections as $prevSelection)
-                @php $isActive = $selectionDay?->isSameDay($prevSelection->created_at); @endphp
-                <div class="snap-start flex items-stretch rounded-full text-sm @if($isActive) bg-neutral-900 text-white @else bg-gray-200 text-neutral-900 @endif">
-                    <button type="button" wire:click="selectDay('{{$prevSelection->created_at->format('Y-m-d')}}')" @if($isActive) aria-current="date" @endif class="whitespace-nowrap px-3 py-2 rounded-full cursor-pointer @if($isActive) font-semibold @else hover:bg-gray-300 @endif">
-                        @if($prevSelection->created_at->isToday())
-                            {{__('Today')}}
-                        @elseif($prevSelection->created_at->isYesterday())
-                            {{__('Yesterday')}}
-                        @else
-                            {{$prevSelection->created_at->translatedFormat('D d M')}}
-                        @endif
-                    </button>
-                    @if($isActive && !is_null($selection))
-                        <button type="button" wire:click="addToShoppingList" wire:loading.attr="disabled" wire:target="addToShoppingList"
-                                @disabled($addedToShoppingList)
-                                title="{{__('Ajouter la sélection du jour à ma liste de courses')}}" aria-label="{{__('Ajouter la sélection du jour à ma liste de courses')}}"
-                                class="flex items-center justify-center pl-2.5 pr-3 border-l border-white/25 rounded-r-full hover:bg-white/10 disabled:hover:bg-transparent transition-colors">
-                            @if($addedToShoppingList)
-                                <x-tabler-circle-check-filled class="h-4 w-4"></x-tabler-circle-check-filled>
-                            @else
-                                <x-tabler-shopping-cart-plus class="h-4 w-4"></x-tabler-shopping-cart-plus>
-                            @endif
-                        </button>
-                    @endif
-                </div>
-            @endforeach
-        </div>
+
+    <!-- Day selector -->
+    <div class="flex flex-nowrap overflow-x-auto snap-x scroll-px-4 sm:scroll-px-0 gap-2 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="{{ __('Choose a day') }}">
+        @foreach($lastWeekSelections as $prevSelection)
+            @php $isActive = $selectionDay?->isSameDay($prevSelection->created_at); @endphp
+            <button type="button" wire:click="selectDay('{{$prevSelection->created_at->format('Y-m-d')}}')" @if($isActive) aria-current="date" @endif
+                    class="snap-start shrink-0 mi-btn mi-btn-sm {{ $isActive ? 'mi-btn-primary' : 'mi-btn-secondary' }}">
+                @if($prevSelection->created_at->isToday())
+                    {{__('Today')}}
+                @elseif($prevSelection->created_at->isYesterday())
+                    {{__('Yesterday')}}
+                @else
+                    {{$prevSelection->created_at->translatedFormat('D d M')}}
+                @endif
+            </button>
+        @endforeach
     </div>
 
     <div wire:loading.remove wire:target="selectDay">
         @if(!is_null($selection))
-            <!-- Main Course section -->
-            <section class="max-w-3xl mx-auto pb-7 border-x p-6 border-b">
-                <div class="flex gap-2 items-center mb-3">
-                    <div class="bg-gray-200 rounded-full p-2 w-10 h-10 flex justify-center items-center">
-                        @svg(MealTypeEnum::MAIN_COURSE->getIcon())
-                    </div>
-                    <h2 class="font-sans uppercase font-semibold text-lg">{{__('Plat Principal')}}</h2>
-                </div>
-                <x-recipe-card :recipe="$main" :allow-refresh="$selection->created_at->isSameDay(Carbon::today())"/>
-            </section>
+            @php $allowRefresh = $selection->created_at->isSameDay(Carbon::today()); @endphp
 
-            <!-- Starter section -->
-            <section class="max-w-3xl mx-auto pb-7 border-x p-6 border-b">
-                <div class="flex gap-2 items-center mb-3">
-                    <div class="bg-gray-200 rounded-full p-2 w-10 h-10 flex justify-center items-center">
-                        @svg(MealTypeEnum::STARTER->getIcon())
-                    </div>
-                    <h2 class="font-sans uppercase font-semibold text-lg">{{__('Entrée')}}</h2>
-                </div>
-                <x-recipe-card :recipe="$starter" :allow-refresh="$selection->created_at->isSameDay(Carbon::today())"/>
-            </section>
+            <button type="button" wire:click="addToShoppingList" wire:loading.attr="disabled" wire:target="addToShoppingList" @disabled($addedToShoppingList)
+                    class="mi-btn mi-btn-secondary w-full mt-5">
+                @if($addedToShoppingList)
+                    <x-tabler-check class="mi-ic" /> {{ __('Dans ta liste de courses') }}
+                @else
+                    <x-tabler-shopping-cart-plus class="mi-ic" /> {{ __('Ajouter ces recettes à ma liste') }}
+                @endif
+            </button>
 
-            <!-- Dessert section -->
-            <section class="max-w-3xl mx-auto mb-7 border-x p-6 border-b">
-                <div class="flex gap-2 items-center mb-3">
-                    <div class="bg-gray-200 rounded-full p-2 w-10 h-10 flex justify-center items-center">
-                        @svg(MealTypeEnum::DESSERT->getIcon())
-                    </div>
-                    <h2 class="font-sans uppercase font-semibold text-lg">{{__('Dessert')}}</h2>
-                </div>
-                <x-recipe-card :recipe="$dessert" :allow-refresh="$selection->created_at->isSameDay(Carbon::today())"/>
-            </section>
+            @foreach([
+                [MealTypeEnum::MAIN_COURSE, __('Plat Principal'), $main],
+                [MealTypeEnum::STARTER, __('Entrée'), $starter],
+                [MealTypeEnum::DESSERT, __('Dessert'), $dessert],
+            ] as [$mealType, $mealLabel, $recipe])
+                @if($recipe)
+                    <section class="pt-10" wire:key="meal-{{ $mealType->name }}-{{ $recipe->id }}">
+                        <h2 class="flex items-center gap-2 mb-4 font-medium uppercase tracking-wide text-sm">
+                            @svg($mealType->getIcon(), ['class' => 'w-5 h-5', 'aria-hidden' => 'true'])
+                            {{ $mealLabel }}
+                        </h2>
+                        <x-recipe-card :recipe="$recipe" :allow-refresh="$allowRefresh"/>
+                    </section>
+                @endif
+            @endforeach
         @else
-            <section class="max-w-3xl mx-auto border-x p-6 border-b">
-                <h2 class="font-heading font-medium text-xl mb-3 text-center">{{__('No recipe suggestions found for today !')}}</h2>
-                <p class="text-center text-gray-600 mb-4">{{__('Suggestions are generated every day. Try another day, or come back a bit later.')}}</p>
-                <div class="flex justify-center"><a href="{{ route('search') }}" class="btn-primary">{{__('Search recipes')}}</a></div>
+            <section class="text-center py-16">
+                <h2 class="font-heading text-xl mb-3">{{__('No recipe suggestions found for today !')}}</h2>
+                <p class="text-ink-muted mb-6">{{__('Suggestions are generated every day. Try another day, or come back a bit later.')}}</p>
+                <a href="{{ route('search') }}" class="mi-btn mi-btn-primary">{{__('Search recipes')}}</a>
             </section>
         @endif
     </div>
-    <div wire:loading.class.remove="hidden" wire:target="selectDay" class="hidden" role="status" aria-label="{{ __('Loading') }}">
-        <section class="max-w-3xl mx-auto border-x p-6 border-b">
-            <div class="skeleton h-6 w-40 mb-4"></div>
-            <div class="skeleton aspect-16/10 w-full mb-3"></div>
-            <div class="skeleton h-6 w-3/4"></div>
-        </section>
+    <div wire:loading.class.remove="hidden" wire:target="selectDay" class="hidden pt-10" role="status" aria-label="{{ __('Loading') }}">
+        <div class="mi-skeleton rounded-full h-5 w-40 mb-4"></div>
+        <div class="mi-skeleton aspect-16/10 w-full mb-4"></div>
+        <div class="mi-skeleton rounded-full h-6 w-3/4"></div>
     </div>
-
-
 </div>
