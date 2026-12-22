@@ -20,6 +20,14 @@ class RecipeDailySelectionTest extends TestCase
         $this->assertNull(RecipeDailySelection::forUser($user));
     }
 
+    public function test_for_user_ignores_selection_from_the_same_day_of_previous_month(): void
+    {
+        $user = User::factory()->create();
+        RecipeDailySelection::factory()->create(['user_id' => $user->id, 'created_at' => now()->subMonthNoOverflow()]);
+
+        $this->assertNull(RecipeDailySelection::forUser($user));
+    }
+
     public function test_for_user_returns_todays_selection(): void
     {
         $user = User::factory()->create();

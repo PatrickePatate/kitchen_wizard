@@ -21,36 +21,52 @@ class SendRecipesSuggestionsToUsersJob implements ShouldQueue
     {
         User::all()->each(function (User $user) {
             try{
-                $selection = RecipeDailySelection::forUser($user);
+                $selection = RecipeDailySelection::forUser($user)?->preload();
+                if ($selection === null) {
+                    return;
+                }
+
+                $starter = $selection->starter();
+                $main = $selection->main();
+                $dessert = $selection->dessert();
+
+                if ($starter === null && $main === null && $dessert === null) {
+                    return;
+                }
+
+                // Each channel is isolated: one failing must not block the others
                 if($user->isTelegramAccountSetup()) {
-                    $suggestion = TelegramMessage::create()
-                        ->to($user->telegram_chat_id);
+                    rescue(function () use ($user, $starter, $main, $dessert) {
+                        $suggestion = TelegramMessage::create()
+                            ->to($user->telegram_chat_id);
 
-                    foreach (trans('telegram.suggestions', [
-                        'name'=> $user->name,
-                        'starter' => $selection->starter()->title,
-                        'main' => $selection->main()->title,
-                        'dessert' => $selection->dessert()->title,
-                    ]) as $line) {
-                        $suggestion->line($line);
-                    }
+                        foreach (trans('telegram.suggestions', [
+                            'name'=> $user->name,
+                            'starter' => $starter?->title ?? '—',
+                            'main' => $main?->title ?? '—',
+                            'dessert' => $dessert?->title ?? '—',
+                        ]) as $line) {
+                            $suggestion->line($line);
+                        }
 
-                    $suggestion
-                        ->button(__('Voir les recettes'), route('home'))
-                        ->button(__('Voir le plat'), route('recipe', $selection->main()))
-                        ->button(__("Voir l'entrée"), route('recipe', $selection->starter()))
-                        ->button(__('Voir le dessert'), route('recipe', $selection->dessert()))
-                        ->send();
+                        $suggestion->button(__('Voir les recettes'), route('home'));
+                        if ($main) {
+                            $suggestion->button(__('Voir le plat'), route('recipe', $main));
+                        }
+                        if ($starter) {
+                            $suggestion->button(__("Voir l'entrée"), route('recipe', $starter));
+                        }
+                        if ($dessert) {
+                            $suggestion->button(__('Voir le dessert'), route('recipe', $dessert));
+                        }
+                        $suggestion->send();
+                    });
                 }
                 if($user->isEmailNotificationsActive()) {
-                    Mail::to($user)->send(new RecipesSuggestionsMail($user));
+                    rescue(fn () => Mail::to($user)->send(new RecipesSuggestionsMail($user)));
                 }
                 if($user->isDiscordAccountSetup()) {
-                    $user->notify(new MealSuggestionDiscordNotification(
-                        $selection->main(),
-                        $selection->starter(),
-                        $selection->dessert(),
-                    ));
+                    rescue(fn () => $user->notify(new MealSuggestionDiscordNotification($main, $starter, $dessert)));
                 }
 
             } catch(\Exception $e) {

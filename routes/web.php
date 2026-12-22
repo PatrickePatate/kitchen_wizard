@@ -8,7 +8,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LikedRecipesController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\ShoppingListController;
-use App\Http\Controllers\TestRecipeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:web'])->group(function () {

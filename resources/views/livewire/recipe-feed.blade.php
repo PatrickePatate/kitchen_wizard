@@ -22,7 +22,7 @@
     </div>
 
     <!-- Day selector -->
-    <div class="flex flex-nowrap overflow-x-auto snap-x scroll-px-4 sm:scroll-px-0 gap-2 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="{{ __('Choose a day') }}">
+    <div class="flex flex-nowrap overflow-x-auto snap-x scroll-px-4 sm:scroll-px-0 gap-2 -mx-4 px-4 sm:mx-0 sm:px-0 pt-1 pb-3 [scrollbar-width:thin] [scrollbar-color:var(--line)_transparent]" role="group" aria-label="{{ __('Choose a day') }}">
         @foreach($lastWeekSelections as $prevSelection)
             @php $isActive = $selectionDay?->isSameDay($prevSelection->created_at); @endphp
             <button type="button" wire:click="selectDay('{{$prevSelection->created_at->format('Y-m-d')}}')" @if($isActive) aria-current="date" @endif

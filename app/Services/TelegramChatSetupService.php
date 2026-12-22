@@ -27,6 +27,7 @@ class TelegramChatSetupService
             $code = random_int(1000, 99999);
             $user->update([
                 'telegram_chat_id' => $chatId,
+                'telegram_validated' => false,
                 'telegram_validation_code' => $code
             ]);
 
