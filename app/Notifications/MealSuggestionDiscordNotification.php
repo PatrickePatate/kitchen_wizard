@@ -13,7 +13,7 @@ class MealSuggestionDiscordNotification extends Notification implements ShouldQu
 {
     use Queueable;
 
-    public function __construct(public Recipe $main, public Recipe $starter, public Recipe $dessert)
+    public function __construct(public ?Recipe $main, public ?Recipe $starter, public ?Recipe $dessert)
     {
         //
     }
@@ -28,17 +28,20 @@ class MealSuggestionDiscordNotification extends Notification implements ShouldQu
 
     public function toDiscord(object $notifiable): DiscordMessage
     {
-        return DiscordMessage::create(implode("\n", [
-            __("Hey ! J'ai une suggestion de recette pour toi !"),
-            '',
-            __('🥗 *En entrée :*').' **'.$this->starter->title.'**',
-            $this->starter->url,
-            '',
-            __('🍽️ *En plat :*').' **'.$this->main->title.'**',
-            $this->main->url,
-            '',
-            __('🍰 *En dessert :*').' **'.$this->dessert->title.'**',
-            $this->dessert->url,
-        ]));
+        $lines = [__("Hey ! J'ai une suggestion de recette pour toi !")];
+
+        foreach ([
+            [__('🥗 *En entrée :*'), $this->starter],
+            [__('🍽️ *En plat :*'), $this->main],
+            [__('🍰 *En dessert :*'), $this->dessert],
+        ] as [$label, $recipe]) {
+            if ($recipe === null) {
+                continue;
+            }
+
+            array_push($lines, '', $label.' **'.$recipe->title.'**', $recipe->url);
+        }
+
+        return DiscordMessage::create(implode("\n", $lines));
     }
 }

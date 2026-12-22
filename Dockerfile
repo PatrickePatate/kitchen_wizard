@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:1.9.0-php8.4
+FROM dunglas/frankenphp:1.14.2-php8.5
 
 RUN install-php-extensions \
     pcntl \

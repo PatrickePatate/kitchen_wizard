@@ -29,7 +29,7 @@ class RecipeDailySelection extends Model
     public static function forUser(User $user): ?RecipeDailySelection
     {
         return RecipeDailySelection::where('user_id', $user->id)
-            ->whereDay('created_at', today())
+            ->whereDate('created_at', today())
             ->orderBy('created_at', 'desc')
             ->first();
     }
